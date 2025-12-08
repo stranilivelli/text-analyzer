@@ -5,6 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Analizzatore Complessità Testuale</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-96x96.png') }}" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}" />
+    <meta name="apple-mobile-web-app-title" content="TextAnalyzer" />
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -60,7 +66,18 @@
             <section class="input-section">
                 <label for="textInput">Inserisci il testo da analizzare:</label>
                 <textarea id="textInput" placeholder="Incolla qui il tuo testo in italiano..." rows="10"></textarea>
-
+                <!-- Filtri utente -->
+                <div class="filter-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="filterShortWords" checked>
+                        <span>Filtra parole brevi (articoli, preposizioni)</span>
+                    </label>
+                    <div class="slider-container">
+                        <label for="minWordLength">Lunghezza minima parola:</label>
+                        <input type="range" id="minWordLength" min="2" max="6" value="4" step="1">
+                        <span id="lengthValue">4</span> lettere
+                    </div>
+                </div>
                 <div class="button-group">
                     <button id="analyzeBtn" class="btn btn-primary">Analizza Testo</button>
                     <button id="clearBtn" class="btn btn-secondary">Pulisci</button>

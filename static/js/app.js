@@ -24,6 +24,8 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// ========== ANALIZZATORE DI TESTO ==========
+
 // Elementi DOM
 const textInput = document.getElementById('textInput');
 const analyzeBtn = document.getElementById('analyzeBtn');
@@ -32,8 +34,17 @@ const exampleBtn = document.getElementById('exampleBtn');
 const loading = document.getElementById('loading');
 const results = document.getElementById('results');
 
+// NUOVO: Elementi filtro parole
+const minWordLengthSlider = document.getElementById('minWordLength');
+const lengthValue = document.getElementById('lengthValue');
+
+// NUOVO: Aggiorna valore slider visualizzato
+minWordLengthSlider.addEventListener('input', (e) => {
+    lengthValue.textContent = e.target.value;
+});
+
 // Testo di esempio
-const exampleText = `L'intelligenza artificiale rappresenta una delle più significative rivoluzioni tecnologiche del ventunesimo secolo. I sistemi di machine learning, attraverso algoritmi sempre più sofisticati, sono in grado di apprendere da grandi quantità di dati e di migliorare autonomamente le proprie prestazioni. Questa capacità trova applicazione in numerosi settori, dalla medicina alla finanza, dall'automotive all'intrattenimento. Tuttavia, l'implementazione di tali tecnologie solleva importanti questioni etiche relative alla privacy, alla trasparenza degli algoritmi e alle potenziali implicazioni occupazionali. Gli esperti sottolineano la necessità di un approccio responsabile allo sviluppo dell'IA, che bilanci innovazione e tutela dei diritti fondamentali.`;
+const exampleText = `L'intelligenza artificiale rappresenta una delle più significative rivoluzioni tecnologiche del ventunesimo secolo. I sistemi di machine learning, attraverso algoritmi sempre più sofisticati, sono in grado di apprendere da grandi quantità di dati e di migliorare autonomamente le proprie prestazioni. Questa capacità trova applicazione in numerosi settori, dalla medicina alla finanza, dall'automotive all'intrattenimento. Tuttavia, l'implementazione di tali tecnologie solleva importanti questioni etiche relative alla privacy, alla trasparenza degli algoritmi e alle potenziali implicazioni occupazionali.`;
 
 // Event Listeners
 analyzeBtn.addEventListener('click', analyzeText);
@@ -56,19 +67,27 @@ async function analyzeText() {
         return;
     }
 
+    // NUOVO: Leggi parametri filtro
+    const filterShort = document.getElementById('filterShortWords').checked;
+    const minLength = parseInt(document.getElementById('minWordLength').value);
+
     // Mostra loading, nascondi risultati
     loading.classList.remove('hidden');
     results.classList.add('hidden');
     analyzeBtn.disabled = true;
 
     try {
-        // Chiamata API
+        // Chiamata API - MODIFICATO: aggiunti parametri filtro
         const response = await fetch('/api/analyze', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ text: text })
+            body: JSON.stringify({
+                text: text,
+                filter_short_words: filterShort,
+                min_word_length: minLength
+            })
         });
 
         if (!response.ok) {
@@ -181,7 +200,6 @@ function loadExample() {
     textInput.value = exampleText;
     textInput.focus();
 }
-
 // Info al caricamento
 console.log('Analizzatore di Complessità Testuale - Ready!');
 console.log('Tip: Usa Ctrl+Enter nella textarea per analizzare velocemente');

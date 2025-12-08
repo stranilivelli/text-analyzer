@@ -8,8 +8,7 @@ from flask_cors import CORS
 import sys
 import os
 
-# Importa l'analizzatore (assicurati che il file sia nella stessa cartella o in un modulo)
-# Per ora uso una versione semplificata inline
+# Importa NLTK
 import nltk
 from nltk.tokenize import sent_tokenize, word_tokenize
 
@@ -23,10 +22,17 @@ try:
 except:
     pass
 
-# ========== FUNZIONI ANALISI (versione semplificata) ==========
+# ========== FUNZIONI ANALISI ==========
 
-def analyze_text(text):
-    """Analizza il testo e restituisce metriche"""
+def analyze_text(text, filter_short_words=True, min_word_length=4):
+    """
+    Analizza il testo e restituisce metriche
+    
+    Args:
+        text (str): Il testo da analizzare
+        filter_short_words (bool): Se filtrare parole brevi nelle frequenze
+        min_word_length (int): Lunghezza minima parole da considerare
+    """
     
     if not text or text.strip() == "":
         return {"error": "Testo vuoto"}
@@ -88,9 +94,17 @@ def analyze_text(text):
         category = "Molto Complesso"
         color = "#ef4444"
     
-    # Parole più frequenti
+    # Parole più frequenti - CON FILTRO
     from collections import Counter
-    word_freq = Counter(words_clean)
+    
+    if filter_short_words:
+        # Filtra parole brevi per avere parole più significative
+        words_filtered = [w for w in words_clean if len(w) >= min_word_length]
+        word_freq = Counter(words_filtered)
+    else:
+        # Usa tutte le parole
+        word_freq = Counter(words_clean)
+    
     most_common = word_freq.most_common(10)
     
     return {
@@ -115,7 +129,11 @@ def analyze_text(text):
             "category": category,
             "color": color
         },
-        "most_common_words": most_common[:5]
+        "most_common_words": most_common[:5],
+        "filter_applied": {
+            "enabled": filter_short_words,
+            "min_length": min_word_length if filter_short_words else None
+        }
     }
 
 
@@ -133,7 +151,23 @@ def api_analyze():
         data = request.get_json()
         text = data.get('text', '')
         
-        results = analyze_text(text)
+        # Ricevi parametri filtro (con valori default)
+        filter_short = data.get('filter_short_words', True)
+        min_length = data.get('min_word_length', 4)
+        
+        # Validazione parametri
+        if not isinstance(filter_short, bool):
+            filter_short = True
+        
+        try:
+            min_length = int(min_length)
+            # Limita tra 2 e 10 caratteri
+            min_length = max(2, min(10, min_length))
+        except (ValueError, TypeError):
+            min_length = 4
+        
+        # Analizza con parametri
+        results = analyze_text(text, filter_short, min_length)
         return jsonify(results)
     
     except Exception as e:
